@@ -22,6 +22,6 @@ public class MyTasksServlet extends HttpServlet {
         User currentUser = (User) req.getSession().getAttribute("user");
         List<Task> tasks = taskService.getAllCurrentUserTasks(currentUser.getId());
         req.setAttribute("tasks",tasks);
-        req.getRequestDispatcher("WEB-INF/tasks.jsp");
+        req.getRequestDispatcher("WEB-INF/myTasks.jsp").forward(req, resp);
     }
 }

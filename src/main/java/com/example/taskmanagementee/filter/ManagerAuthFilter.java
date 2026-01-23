@@ -14,7 +14,6 @@ import java.io.IOException;
         "/managerPage",
         "/deleteUser",
         "/tasks",
-        "/changeTask",
         "/deleteTask",
         "/addTask"
 })

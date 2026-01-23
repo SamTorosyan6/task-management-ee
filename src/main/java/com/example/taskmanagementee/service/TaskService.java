@@ -14,12 +14,17 @@ public class TaskService {
     private UserService userService = new UserService();
 
     public void addTask(Task task) {
-        String sql = "INSERT INTO task(name, description, user_id, status) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO task(name, description, user_id, status, deadline) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, task.getName());
             preparedStatement.setString(2, task.getDescription());
             preparedStatement.setInt(3, task.getUser().getId());
             preparedStatement.setString(4, String.valueOf(task.getStatus()));
+            if (task.getDeadline() != null) {
+                preparedStatement.setTimestamp(5, Timestamp.valueOf(task.getDeadline()));
+            } else {
+                preparedStatement.setNull(5, Types.TIMESTAMP);
+            }
 
             preparedStatement.executeUpdate();
             ResultSet resultSet = preparedStatement.getGeneratedKeys();
@@ -44,13 +49,18 @@ public class TaskService {
     }
 
     public void changeTask(Task task) {
-        String sql = "UPDATE task SET name = ?, description = ?, user_id = ?, status = ? WHERE id = ?";
+        String sql = "UPDATE task SET name = ?, description = ?, user_id = ?, status = ?, deadline = ? WHERE id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, task.getName());
             statement.setString(2, task.getDescription());
             statement.setInt(3, task.getUser().getId());
             statement.setString(4, String.valueOf(task.getStatus()));
-            statement.setInt(5, task.getId());
+            if (task.getDeadline() != null) {
+                statement.setTimestamp(5, Timestamp.valueOf(task.getDeadline()));
+            } else {
+                statement.setNull(5, Types.TIMESTAMP);
+            }
+            statement.setInt(6, task.getId());
             statement.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -69,7 +79,12 @@ public class TaskService {
                 task.setDescription(resultSet.getString("description"));
                 task.setUser(userService.getUserById(resultSet.getInt("user_id")));
                 task.setStatus(Status.valueOf(resultSet.getString("status")));
-                task.setDeadline(resultSet.getTimestamp("deadline").toLocalDateTime());
+                Timestamp ts = resultSet.getTimestamp("deadline");
+                if (ts != null) {
+                    task.setDeadline(ts.toLocalDateTime());
+                } else {
+                    task.setDeadline(null);
+                }
                 tasks.add(task);
             }
         } catch (SQLException e) {
@@ -93,7 +108,12 @@ public class TaskService {
                 task.setDescription(resultSet.getString("description"));
                 task.setUser(userService.getUserById(resultSet.getInt("user_id")));
                 task.setStatus(Status.valueOf(resultSet.getString("status")));
-                task.setDeadline(resultSet.getTimestamp("deadline").toLocalDateTime());
+                Timestamp ts = resultSet.getTimestamp("deadline");
+                if (ts != null) {
+                    task.setDeadline(ts.toLocalDateTime());
+                } else {
+                    task.setDeadline(null);
+                }
                 tasks.add(task);
             }
         } catch (SQLException e) {

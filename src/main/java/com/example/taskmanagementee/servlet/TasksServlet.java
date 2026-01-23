@@ -20,7 +20,7 @@ public class TasksServlet extends HttpServlet {
 
         List<Task> tasks = taskService.getAllTasks();
         req.setAttribute("tasks",tasks);
-        req.getRequestDispatcher("WEB-INF/tasks.jsp");
+        req.getRequestDispatcher("WEB-INF/tasks.jsp").forward(req, resp);
 
     }
 

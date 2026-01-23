@@ -24,7 +24,7 @@
     </div>
 
     <div class="card__bd">
-      <form class="form" action="<%=path%>/register" method="POST">
+      <form class="form" action="<%=path%>/register" method="POST" enctype="multipart/form-data">
         <div class="field">
           <label>Name</label>
           <input type="text" name="name" placeholder="Your name" required autofocus>
@@ -46,6 +46,11 @@
           <label>Password</label>
           <input type="password" name="password" placeholder="Create a password" required>
         </div>
+
+          <div class="field">
+              <label>Profile photo (optional)</label>
+              <input type="file" name="image" accept="image/*">
+          </div>
 
         <div style="display:flex; gap:10px; align-items:center; margin-top:6px">
           <button class="btn primary" type="submit">Register</button>

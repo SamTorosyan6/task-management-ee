@@ -38,6 +38,7 @@ public class LoginServlet extends HttpServlet {
             req.getSession().setAttribute("user", user);
             resp.sendRedirect(req.getContextPath() + "/userPage");
         } else if (user != null && user.getRole() == Role.MANAGER) {
+            req.getSession().setAttribute("user", user);
             resp.sendRedirect(req.getContextPath() + "/managerPage");
         } else {
             resp.sendRedirect(req.getContextPath() + "/login?error=Invalid credentials");

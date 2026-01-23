@@ -13,13 +13,14 @@ public class UserService {
     private Connection connection = DBConnectionProvider.getInstance().getConnection();
 
     public void addUser(User user) {
-        String sql = "INSERT INTO user(name, surname, email, role, password) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO user(name, surname, email, role, password, image) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, user.getName());
             preparedStatement.setString(2, user.getSurname());
             preparedStatement.setString(3, user.getEmail());
             preparedStatement.setString(4, Role.USER.toString());
             preparedStatement.setString(5, user.getPassword());
+            preparedStatement.setString(6, user.getImage());
 
             preparedStatement.executeUpdate();
             ResultSet resultSet = preparedStatement.getGeneratedKeys();
@@ -33,13 +34,14 @@ public class UserService {
     }
 
     public void addUserByAdmin(User user) {
-        String sql = "INSERT INTO user(name, surname, email, role, password) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO user(name, surname, email, role, password, image) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, user.getName());
             preparedStatement.setString(2, user.getSurname());
             preparedStatement.setString(3, user.getEmail());
             preparedStatement.setString(4, String.valueOf(user.getRole()));
             preparedStatement.setString(5, user.getPassword());
+            preparedStatement.setString(6, user.getImage());
 
             preparedStatement.executeUpdate();
             ResultSet resultSet = preparedStatement.getGeneratedKeys();
@@ -65,6 +67,7 @@ public class UserService {
                 user.setEmail(resultSet.getString("email"));
                 user.setRole(Role.valueOf(resultSet.getString("role")));
                 user.setPassword(resultSet.getString("password"));
+                user.setImage(resultSet.getString("image"));
                 users.add(user);
             }
         } catch (SQLException e) {
@@ -74,15 +77,31 @@ public class UserService {
     }
 
     public void deleteUser(int id) {
+        String deleteTasksSql = "DELETE FROM task WHERE user_id = ?";
+        String deleteUserSql = "DELETE FROM user WHERE id = ?";
 
-        String sql = "DELETE FROM user WHERE id = ?";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, id);
-            statement.executeUpdate();
+        try {
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement psDeleteUserFromTaskSql = connection.prepareStatement(deleteTasksSql);
+                 PreparedStatement psDeleteUserFromUserSql = connection.prepareStatement(deleteUserSql)) {
+
+                psDeleteUserFromTaskSql.setInt(1, id);
+                psDeleteUserFromTaskSql.executeUpdate();
+
+                psDeleteUserFromUserSql.setInt(1, id);
+                psDeleteUserFromUserSql.executeUpdate();
+            }
+
+            connection.commit();
         } catch (SQLException e) {
+            try { connection.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
             e.printStackTrace();
+        } finally {
+            try { connection.setAutoCommit(true); } catch (SQLException e) { e.printStackTrace(); }
         }
     }
+
 
     public User getUserByEmail(String email) {
 
@@ -118,4 +137,16 @@ public class UserService {
         }
         return null;
     }
+
+    public void updateUserImage(int userId, String image) {
+        String sql = "UPDATE user SET image = ? WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, image);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
 }

@@ -43,7 +43,8 @@
         <a class="<%= request.getRequestURI().endsWith("userPage") ? "active" : "" %>" href="<%=path%>/userPage">Dashboard</a>
         <a class="<%= request.getRequestURI().endsWith("myTasks") ? "active" : "" %>" href="<%=path%>/myTasks">My tasks</a>
         <a class="<%= request.getRequestURI().endsWith("users") ? "active" : "" %>" href="<%=path%>/users">Users</a>
-      <% } %>
+        <a href="<%=path%>/changeAvatar">Change photo</a>
+        <% } %>
       <small style="padding:10px 12px; display:block; color:#94a3b8;">You can add logout later (servlet not present).</small>
     </nav>
   </aside>
@@ -54,8 +55,16 @@
         <h1 class="page-title"><%= pageTitle %></h1>
 
         <div class="user-chip" title="Signed in user">
-          <span class="avatar"></span>
-          <div style="display:flex; flex-direction:column; line-height:1.1">
+            <%
+                String avatarUrl = null;
+                if (currentUser != null && currentUser.getImage() != null) {
+                    avatarUrl = path + "/uploads/" + currentUser.getImage();
+                }
+            %>
+
+            <span class="avatar" style="<%= avatarUrl != null ? "background-image:url('" + avatarUrl + "')" : "" %>"></span>
+
+            <div style="display:flex; flex-direction:column; line-height:1.1">
             <strong><%= currentUser != null ? currentUser.getName() : "Guest" %></strong>
             <span><%= currentUser != null ? String.valueOf(currentUser.getRole()) : "" %></span>
           </div>

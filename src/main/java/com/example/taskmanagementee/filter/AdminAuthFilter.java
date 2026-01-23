@@ -11,13 +11,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebFilter(urlPatterns = {
-        "/addUser",
-        "/addTask",
-        "/deleteUser",
         "/adminPage",
-        "/tasks",
-        "/changeTask",
-        "/deleteTask"
+        "/addUser",
+        "/deleteUser"
 })
 public class AdminAuthFilter implements Filter {
 

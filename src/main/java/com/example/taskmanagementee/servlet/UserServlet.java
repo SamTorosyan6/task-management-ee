@@ -21,7 +21,7 @@ public class UserServlet extends HttpServlet {
 
         List<User> users = userService.getAllUsers();
         req.setAttribute("users",users);
-        req.getRequestDispatcher("WEB-INF/users.jsp");
+        req.getRequestDispatcher("WEB-INF/users.jsp").forward(req, resp);
 
     }
 }

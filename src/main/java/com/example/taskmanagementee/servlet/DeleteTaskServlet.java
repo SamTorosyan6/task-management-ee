@@ -1,0 +1,24 @@
+package com.example.taskmanagementee.servlet;
+
+import com.example.taskmanagementee.service.TaskService;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+@WebServlet(value = "/deleteTask")
+public class DeleteTaskServlet extends HttpServlet {
+
+    private final TaskService taskService = new TaskService();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        int id = Integer.parseInt(req.getParameter("id"));
+        taskService.deleteTask(id);
+
+        resp.sendRedirect(req.getContextPath() + "/tasks");
+    }
+}

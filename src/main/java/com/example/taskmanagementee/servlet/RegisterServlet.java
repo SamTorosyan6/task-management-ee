@@ -38,6 +38,28 @@ public class RegisterServlet extends HttpServlet {
         String email = req.getParameter("email");
         String password = req.getParameter("password");
 
+        if (name == null || name.trim().isEmpty()
+                || surname == null || surname.trim().isEmpty()
+                || email == null || email.trim().isEmpty()
+                || password == null || password.trim().isEmpty()) {
+
+            req.getSession().setAttribute("message", "All fields are required");
+            resp.sendRedirect(req.getContextPath() + "/register");
+            return;
+        }
+
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            req.getSession().setAttribute("message", "Invalid email");
+            resp.sendRedirect(req.getContextPath() + "/register");
+            return;
+        }
+
+        if (password.length() < 6) {
+            req.getSession().setAttribute("message", "Password must be at least 6 characters");
+            resp.sendRedirect(req.getContextPath() + "/register");
+            return;
+        }
+
         if (userService.getUserByEmail(email) != null) {
             req.getSession().setAttribute("message", "Email already exists");
             resp.sendRedirect(req.getContextPath() + "/register");

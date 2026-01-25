@@ -42,6 +42,25 @@ public class ChangeTaskServlet extends HttpServlet {
         Status status = Status.valueOf(req.getParameter("status"));
         LocalDateTime deadline = LocalDateTime.parse(req.getParameter("deadline"));
 
+        if (name == null || name.trim().isEmpty()) {
+            req.getSession().setAttribute("message", "Name is required");
+            resp.sendRedirect(req.getContextPath() + "/addTask");
+            return;
+        }
+
+        if (description == null || description.trim().isEmpty()) {
+            req.getSession().setAttribute("message", "Description is required");
+            resp.sendRedirect(req.getContextPath() + "/addTask");
+            return;
+        }
+
+
+        if (user == null) {
+            req.getSession().setAttribute("message", "User not found");
+            resp.sendRedirect(req.getContextPath() + "/addTask");
+            return;
+        }
+
         task.setName(name);
         task.setDescription(description);
         task.setUser(user);

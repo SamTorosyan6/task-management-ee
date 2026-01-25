@@ -29,15 +29,34 @@ public class LoginServlet extends HttpServlet {
         String email = req.getParameter("email");
         String password = req.getParameter("password");
 
-        User user = userService.getUserByEmailAndPassword(email, password);
+        if (email == null || email.trim().isEmpty()
+                || password == null || password.trim().isEmpty()) {
 
-        if (user != null && user.getRole() == Role.ADMIN) {
+            req.getSession().setAttribute("message", "Email and password are required");
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            req.getSession().setAttribute("message", "Invalid email format");
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        User user = userService.getUserByEmailAndPassword(email, password);
+        if (user == null) {
+            req.getSession().setAttribute("message", "Invalid email or password");
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
+        if (user.getRole() == Role.ADMIN) {
             req.getSession().setAttribute("user", user);
             resp.sendRedirect(req.getContextPath() + "/adminPage");
-        } else if (user != null && user.getRole() == Role.USER) {
+        } else if (user.getRole() == Role.USER) {
             req.getSession().setAttribute("user", user);
             resp.sendRedirect(req.getContextPath() + "/userPage");
-        } else if (user != null && user.getRole() == Role.MANAGER) {
+        } else if (user.getRole() == Role.MANAGER) {
             req.getSession().setAttribute("user", user);
             resp.sendRedirect(req.getContextPath() + "/managerPage");
         } else {

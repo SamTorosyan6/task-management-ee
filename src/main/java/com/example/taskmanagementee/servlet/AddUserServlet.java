@@ -32,6 +32,38 @@ public class AddUserServlet extends HttpServlet {
             Role role = Role.valueOf(req.getParameter("role"));
             String password = req.getParameter("password");
 
+            if (name == null || name.trim().isEmpty()
+                    || surname == null || surname.trim().isEmpty()
+                    || email == null || email.trim().isEmpty()
+                    || password == null || password.trim().isEmpty()){
+
+                req.getSession().setAttribute("message", "All fields are required");
+                resp.sendRedirect(req.getContextPath() + "/addUser");
+                return;
+            }
+
+            if (!email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+                req.getSession().setAttribute("message", "Invalid email");
+                resp.sendRedirect(req.getContextPath() + "/addUser");
+                return;
+            }
+
+
+            if (password.length() < 6) {
+                req.getSession().setAttribute("message", "Password must be at least 6 characters");
+                resp.sendRedirect(req.getContextPath() + "/addUser");
+                return;
+            }
+
+            User userByEmail = userService.getUserByEmail(email);
+
+            if (userByEmail == null) {
+                req.getSession().setAttribute("message", "Email already exists");
+                resp.sendRedirect(req.getContextPath() + "/addUser");
+                return;
+            }
+
+
             User user = new User();
             user.setName(name);
             user.setSurname(surname);
